@@ -25,6 +25,7 @@
 --                     (email: sales@adacore.com)                           --
 --                                                                          --
 ------------------------------------------------------------------------------
+with Ada.Strings.Unbounded;
 
 with GNAT.Directory_Operations; use GNAT.Directory_Operations;
 with GNAT.OS_Lib;               use GNAT.OS_Lib;
@@ -852,15 +853,23 @@ package body XE_List is
       ALI        : ALI_Id;
       Partition  : Partition_Id;
       Output     : File_Name_Type;
-
+      use type Ada.Strings.Unbounded.Unbounded_String;
    begin
+      if Project_File_Name /=
+        Ada.Strings.Unbounded.Null_Unbounded_String
+      then
+         XE_Utils.Push_Object_And_Source_Directories_Options
+           (Project_Name =>
+              Ada.Strings.Unbounded.To_String (Project_File_Name),
+            Flags   => List_Flags);
+      end if;
       Push (Comp_Flags, Semantic_Only_Flag);
       Push (Comp_Flags, Project_File_Flag);
       Push (Comp_Flags, Project_File_Name);
-
+      --  AdaLabs
       Push (List_Flags, GLADE_List_Flag);
-      Push (List_Flags, Project_File_Flag);
-      Push (List_Flags, Project_File_Name);
+      --  Push (List_Flags, Project_File_Flag);
+      --  Push (List_Flags, Project_File_Name);
 
       Push (Make_Flags, Compile_Only_Flag);
       Push (Make_Flags, Project_File_Flag);
@@ -892,6 +901,7 @@ package body XE_List is
 
       List ((1 => Monolithic_ALI_Name), List_Flags, Output);
       Load_ALIs (Output);
+
       ALI := Get_ALI_Id (Monolithic_ALI_Name);
 
       --  Do not delete the source file for the fake main subprogram,
@@ -956,7 +966,6 @@ package body XE_List is
 
             List (Afiles (1 .. Last), List_Flags, Output);
             Load_ALIs (Output);
-
             for J in 1 .. Last loop
                Sfile := Sfiles (J);
                Afile := Afiles (J);

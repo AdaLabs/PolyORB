@@ -242,4 +242,10 @@ package XE_Utils is
    --  List source info into Output and raise Fatal Error if not
    --  successful. The user has to close Output afterwards.
 
+   procedure Push_Object_And_Source_Directories_Options
+     (Project_Name : in     String;
+      Flags        : in out Argument_Vec);
+
+   procedure Log (M : String);
+
 end XE_Utils;

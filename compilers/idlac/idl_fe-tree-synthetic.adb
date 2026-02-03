@@ -28,7 +28,6 @@
 
 with Ada.Text_IO;
 
-with Idl_Fe.Tree; use Idl_Fe.Tree;
 with Idl_Fe.Display_Tree;
 with Idl_Fe.Debug;
 pragma Elaborate_All (Idl_Fe.Debug);

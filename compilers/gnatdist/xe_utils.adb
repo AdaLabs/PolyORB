@@ -29,8 +29,11 @@
 with Ada.Characters.Handling; use Ada.Characters.Handling;
 with Ada.Command_Line;        use Ada.Command_Line;
 with Ada.Directories;
+with Ada.Strings.Fixed;
 
 with GNAT.Directory_Operations; use GNAT.Directory_Operations;
+
+with GNAT_GPR;
 
 with Platform;
 with Utils;    use Utils;
@@ -1212,6 +1215,111 @@ package body XE_Utils is
       Set_Corresponding_Project_File_Name (Dist_App_Project_File);
    end Set_Application_Names;
 
+   ------------------------
+   -- Push_Object_And_Source_Directories_Options --
+   ------------------------
+
+   procedure Push_Object_And_Source_Directories_Options
+     (Project_Name : in     String;
+      Flags        : in out Argument_Vec)
+   is
+      Project : GNAT_GPR.T_Project;
+   begin
+      if Project_Name /= "" then
+         GNAT_GPR.Initialize;
+         GNAT_GPR.Load_GPR
+           (Name    => Project_Name,
+            Project => Project);
+         declare
+            Object_Paths : constant String
+              := GNAT_GPR.Get_Project_Object_Paths
+                (Project             => Project,
+                 Including_Libraries => True,
+                 Recursive           => True,
+                 Exclude_Externally  => False,
+                 Include_Predefined  => True,
+                 Prepend             => "-aO",
+                 Postpend            => ":");
+            Source_Paths : constant String
+              := GNAT_GPR.Get_Project_Source_Directories
+                (Project             => Project,
+                 Recursive           => True,
+                 Exclude_Externally  => False,
+                 Include_Predefined  => True,
+                 Prepend             => "-aI",
+                 Postpend            => ":");
+            Begin_Pos : Natural;
+            End_Pos   : Natural;
+         begin
+            Log ("GNAT_GPR " & Object_Paths);
+            Log ("GNAT_GPR " & Source_Paths);
+            Begin_Pos := Object_Paths'First;
+            while Begin_Pos /= 0 loop
+               End_Pos := Ada.Strings.Fixed.Index
+                 (Source  => Object_Paths,
+                  Pattern => ":",
+                  From    => Begin_Pos);
+               if End_Pos = 0 then
+                  Push (Flags,
+                        Object_Paths (Begin_Pos .. Object_Paths'Last));
+                  Begin_Pos := 0;
+               else
+                  Push (Flags,
+                        Object_Paths (Begin_Pos .. End_Pos - 1));
+                  Begin_Pos := End_Pos + 1;
+                  if Begin_Pos >= Object_Paths'Last then
+                     Begin_Pos := 0;
+                  end if;
+               end if;
+            end loop;
+            Begin_Pos := Source_Paths'First;
+            while Begin_Pos /= 0 loop
+               End_Pos := Ada.Strings.Fixed.Index
+                 (Source  => Source_Paths,
+                  Pattern => ":",
+                  From    => Begin_Pos);
+               if End_Pos = 0 then
+                  Push (Flags,
+                        Source_Paths (Begin_Pos .. Source_Paths'Last));
+                  Begin_Pos := 0;
+               else
+                  Push (Flags,
+                        Source_Paths (Begin_Pos .. End_Pos - 1));
+                  Begin_Pos := End_Pos + 1;
+                  if Begin_Pos >= Source_Paths'Last then
+                     Begin_Pos := 0;
+                  end if;
+               end if;
+            end loop;
+            GNAT_GPR.Finalize;
+         end;
+      end if;
+   end Push_Object_And_Source_Directories_Options;
+
+   AL_FS : GNAT.OS_Lib.File_Descriptor := GNAT.OS_Lib.Invalid_FD;
+
+   procedure Log (M : String)
+   is
+      Res        :          Integer;
+      MN         : constant String := M & ASCII.LF;
+      AL_Name_Id :          XE_Types.Name_Id;
+   begin
+      if AL_FS = GNAT.OS_Lib.Invalid_FD then
+         XE_Names.Name_Len := 0;
+         XE_Names.Add_Str_To_Name_Buffer ("adalabs.log");
+         AL_Name_Id := XE_Names.Name_Find;
+         XE_IO.Create_File (File  => AL_FS,
+                            Fname => AL_Name_Id,
+                            Exec  => False);
+      end if;
+
+      Res := GNAT.OS_Lib.Write (FD => AL_FS,
+                                A  => MN'Address,
+                                N  => MN'Length);
+      if Res = 0 then
+         raise Program_Error;
+      end if;
+   end Log;
    ------------------------
    -- Write_Missing_File --
    ------------------------

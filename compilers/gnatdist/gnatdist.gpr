@@ -1,3 +1,4 @@
+with "gnatgpr";
 project Gnatdist is
 
    for Main use ("po_gnatdist");

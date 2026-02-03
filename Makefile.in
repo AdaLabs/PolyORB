@@ -77,6 +77,7 @@ EXTRA_GNATMAKE_FLAGS    = @EXTRA_GNATMAKE_FLAGS@
 # EXTRA_GNATMAKE_FLAGS are user-provided, empty by default (typically
 # used to specify a non-default --RTS switch).
 
+MARGS :=
 ifneq ($(filter -%args,$(EXTRA_GNATMAKE_FLAGS)),)
 MARGS:=-margs
 endif
@@ -230,7 +231,7 @@ build-po_gnatdist \
 : build-%:
 	mkdir -p compilers/${compiler_dir} && \
 	  cd compilers/${compiler_dir} && \
-	  ${GNATMAKE} -m \
+	  ${GNATMAKE} -XGNATGPR_BUILD=default -XBUILD_TYPE=static -m \
 	   $*.adb \
 	   ${COMP_TOOLS_GNATMAKE_FLAGS} \
 	   -I${top_srcdir}/compilers/${compiler_dir} \
@@ -949,7 +950,7 @@ force::
 clean:
 	${RM} -f ${all_idl_stamps} ./cos/ir/orb.idl-stamp # ???and more
 	${RM} -f ${idlac_output_files}
-	find . -name '*.ali' -o -name '*.o' -o -name 'b__*.ad?'| xargs ${RM} -f
+	find . -name '*.ali' -o -name '*.o' -o -name '*.lexch' -o -name '*.cgpr' -o -name '*-loc.xml' -o -name '.clang-format' -o -name '.clangd' -o -name 'b__*.ad?'| xargs ${RM} -rf
 	${RM} -f lib/lib*.a
 	${RM} -f ${all_example_exes}
 	(cd compilers && ${RM} -f ${COMPILER_EXES})
@@ -964,6 +965,11 @@ clean:
 	${RM} -f src/soap/perfect_hash.adb
 	${RM} -f src/soap/perfect_hash.ads
 	${RM} -f tools/po_catref/po_catref
+	${RM} -f tools/po_ir/po_ir
+	${RM} -f compilers/iac/mknodes
+	${RM} -f compilers/idlac/idlac
+	${RM} -rf src/corba/messaging/
+	${RM} -f tools/po_ir/po_ir
 	${RM} -f tools/po_cos_naming/ir_ab_names
 	${RM} -f tools/po_cos_naming/po_cos_naming
 	${RM} -f tools/po_cos_naming/po_cos_naming_shell
@@ -972,6 +978,54 @@ clean:
 	${RM} -f tools/po_catref/polyorb-giop_p-code_sets-description_data.ads-stamp
 	${RM} -f tools/po_dumpir/po_dumpir
 	${RM} -f tools/po_names/po_names
+	${RM} -f Makefile
+	${RM} -f Makefile.common
+	${RM} -f Makefile.common.project
+	${RM} -f compilers/common_files/platform.ads
+	${RM} -f compilers/config.adc
+	${RM} -f compilers/gnatdist/xe_defs-defaults.ads
+	${RM} -f compilers/gnatprfh/gnatprfh.adb
+	${RM} -f config.excluded_source_files
+	${RM} -f config.local.makefiles
+	${RM} -f config.log
+	${RM} -f config.platform_base_withs.adb
+	${RM} -f config.po_catref_withs.adb
+	${RM} -f config.po_createref_withs.adb
+	${RM} -f config.proto_client_withs.adb
+	${RM} -f config.proto_server_withs.adb
+	${RM} -f config.status
+	${RM} -f contrib/idlac_wrapper/idlac_wrapper
+	${RM} -f doc/Makefile
+	${RM} -f doc/polyorb_version.py
+	${RM} -f examples/corba/secure_echo/gssup.conf
+	${RM} -f examples/corba/secure_echo/tls.conf
+	${RM} -f examples/corba/secure_echo/tls_gssup.conf
+	${RM} -f polyorb-config
+	${RM} -f projects-distrib/polyorb.gpr
+	${RM} -f projects-distrib/polyorb/polyorb_install_common.gpr
+	${RM} -f projects-distrib/polyorb/polyorb_src_setup.gpr
+	${RM} -f projects/polyorb.gpr
+	${RM} -f projects/polyorb_config.gpr
+	${RM} -f projects/polyorb_src_setup.gpr
+	${RM} -f src/config.adc
+	${RM} -f src/config.h
+	${RM} -f src/polyorb-platform-ssl_linker_options.ads
+	${RM} -f src/polyorb-platform.ads
+	${RM} -f src/polyorb-smart_pointers-sync_counters.adb
+	${RM} -f src/ravenscar.adc
+	${RM} -f src/ravenscar_compatible.adc
+	${RM} -f src/setup/polyorb-setup-base.adb
+	${RM} -f src/setup/polyorb-setup-client_base.adb
+	${RM} -f src/setup/polyorb-setup-server.adb
+	${RM} -f src/setup/polyorb-setup-tasking-full_tasking.adb
+	${RM} -f src/src.exclude
+	${RM} -f src/stamp-h1
+	${RM} -f testsuite/projects/polyorb_common.gpr
+	${RM} -f testsuite/projects/polyorb_config.gpr
+	${RM} -f testsuite/tests/config.py
+	${RM} -f tools/po_catref/po_catref_setup.adb
+	${RM} -f tools/po_createref/po_createref_setup.adb
+
 
 distclean: clean
 	${SHELL} ${top_srcdir}/support/cleanup-conf-files

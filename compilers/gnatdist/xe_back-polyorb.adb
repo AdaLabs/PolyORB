@@ -1050,7 +1050,13 @@ package body XE_Back.PolyORB is
       --  and we end up referencing sources using a diffrent path than the
       --  one the project manager expects.
 
-      Push (List_Flags, "-Ppolyorb");
+      --  AdaLabs
+      --  Push (List_Flags, "-P");
+      --  Push (List_Flags, "polyorb");
+      XE_Utils.Push_Object_And_Source_Directories_Options
+           (Project_Name => "polyorb.gpr",
+            Flags        => List_Flags);
+
       Push (List_Flags, "-s");
 
       Set_Str_To_Name_Buffer ("polyorb.ali");
@@ -1432,7 +1438,7 @@ package body XE_Back.PolyORB is
 
       Scan_Dist_Arg ("-margs");
       Scan_Dist_Arg ("-aP" & PolyORB_Prefix
-                           & "lib" & Dir_Separator & "gnat");
+                           & "share" & Dir_Separator & "gpr");
    end Set_PCS_Dist_Flags;
 
    -----------
